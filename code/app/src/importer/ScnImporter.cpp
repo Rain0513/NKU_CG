@@ -78,6 +78,10 @@ namespace NRenderer
                 else if (type == "RGB") {
                     float v1, v2, v3;
                     ss>>v1>>v2>>v3;
+                    if (ss.fail()) {
+                        lastErrorInfo = "Invalid RGB value: " + currline;
+                        return false;
+                    }
                     spMaterial->registerProperty(key, PW::RGBType{Vec3{v1, v2, v3}});
                 }
                 else if (type == "RGBA") {
@@ -438,6 +442,7 @@ namespace NRenderer
     }
 
     bool ScnImporter::import(Asset& asset, const string& path) {
+        lastErrorInfo.clear();
         ifstream file(path);
         if (!file.is_open()) {
             lastErrorInfo = "File does not exist!";

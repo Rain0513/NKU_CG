@@ -182,7 +182,14 @@ namespace NRenderer
         if (ImGui::BeginMenuBar()) {
             if (ImGui::BeginMenu("导入")) {
                 if (ImGui::MenuItem("场景/模型")) {
-                    manager.assetManager.importScene();
+                    if (manager.assetManager.importScene()) {
+                        currMtlIndex = currLightIndex = -1;
+                        uiContext.previewMode = UIContext::PreviewMode::PREVIEW_NONE;
+                        uiContext.previewModel = uiContext.previewNode = uiContext.previewLight = -1;
+                    }
+                }
+                if (ImGui::MenuItem("追加场景/模型")) {
+                    manager.assetManager.importScene(true);
                 }
                 if (ImGui::MenuItem("纹理")) {
                     manager.assetManager.importTexture();
@@ -192,6 +199,9 @@ namespace NRenderer
             if (ImGui::BeginMenu("重置")) {
                 if (ImGui::MenuItem("重置全部")) {
                     manager.assetManager.clearAll();
+                    currMtlIndex = currLightIndex = -1;
+                    uiContext.previewMode = UIContext::PreviewMode::PREVIEW_NONE;
+                    uiContext.previewModel = uiContext.previewNode = uiContext.previewLight = -1;
                 }
                 ImGui::Separator();
                 if (ImGui::MenuItem("重置灯光")) {

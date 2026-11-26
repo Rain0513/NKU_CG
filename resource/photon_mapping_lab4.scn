@@ -1,0 +1,85 @@
+# Lab 4 two-sphere scene. Camera settings are documented separately.
+Begin Material
+Material White 0
+Prop diffuseColor RGB 0.725 0.71 0.68
+Material Red 0
+Prop diffuseColor RGB 0.63 0.065 0.05
+# Approximate blue-violet from the reference image; exact source RGB is unknown.
+Material Blue 0
+Prop diffuseColor RGB 0.15 0.10 0.50
+Material Mirror 3
+Prop reflect RGB 1 1 1
+Material Glass 2
+Prop absorbed RGB 1 1 1
+Prop ior Float 1.5
+End
+
+Begin Model
+
+Model Wall
+Translation 0.0 0.0 1028.0
+Plane LeftWall Red
+N  -1.0 0.0 0.0
+P 278.0 278.0 278.0
+U 0 -556.0 0
+V 0 0 -556.0
+
+Plane RightWall Blue
+N 1.0 0.0 0.0
+P -278.0 278.0 278
+U 0 -556 0
+V 0 0 -556.0
+
+Plane TopWall White
+N 0.0 -1.0 0.0
+P 278.0 278.0 278
+U -556 0 0
+V 0 0 -556
+
+Plane BottomWall White
+N 0.0 1.0 0.0
+P 278.0 -278.0 278
+U -556 0 0
+V 0 0 -556
+
+Plane BackWall White
+N 0.0 0.0 -1.0
+P 278.0 278.0 278
+U -556 0 0
+V 0 -556 0
+
+End
+
+# Positive world X appears on the left for the default +Z view.
+# Both spheres touch the floor Y=-278.
+Begin Model
+Model MirrorSphere
+Translation 110 -198 1100
+Sphere MirrorSphere Mirror
+N 0 0 1
+P 0 0 0
+R 80
+End
+
+Begin Model
+Model GlassSphere
+Translation -110 -188 950
+Sphere GlassSphere Glass
+N 0 0 1
+P 0 0 0
+R 90
+End
+
+Begin Light
+
+Area TopLight
+# Intensity , radiance or irradiance Value
+IRV 47.8384 38.5664 31.0808
+# Position
+P 60 275 1088
+# U axis
+U -120 0 0
+# V axis
+V 0 0 -120
+
+End

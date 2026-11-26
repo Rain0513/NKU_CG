@@ -7,7 +7,7 @@ Prop diffuseColor RGB 0.725 0.71 0.68
 
 Material Red
 
-Prop diffuseColor RGB 0.63 0.065, 0.05
+Prop diffuseColor RGB 0.63 0.065 0.05
 
 Material Green
 

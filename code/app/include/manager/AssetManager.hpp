@@ -7,24 +7,46 @@
 #include "importer/SceneImporterFactory.hpp"
 #include "utilities/File.hpp"
 #include "server/Server.hpp"
+#include <algorithm>
+#include <cctype>
+#include <utility>
 namespace NRenderer
 {
     struct AssetManager
     {
         Asset asset;
-        void importScene() {
+        // Parse replacements separately: an import failure preserves old assets.
+        bool loadScene(const string& path, bool append = false) {
+            string extension = File::getFileExtension(path);
+            std::transform(extension.begin(), extension.end(), extension.begin(),
+                [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            auto importer = SceneImporterFactory::instance().importer(extension);
+            if (!importer) {
+                getServer().logger.error("Unsupported scene/model extension: " + extension);
+                return false;
+            }
+            const bool replace = extension == "scn" && !append;
+            Asset staged;
+            bool success = importer->import(replace ? staged : asset, path);
+            if (!success) {
+                staged.clearModel(); staged.clearLight();
+                getServer().logger.error(importer->getErrorInfo());
+                return false;
+            }
+            if (replace) { clearAll(); asset = std::move(staged); }
+            getServer().logger.success(string(replace ? "Replaced scene: " : "Appended asset: ") + path);
+            getServer().logger.log("Scene assets: models=" + std::to_string(asset.modelItems.size()) +
+                ", primitives=" + std::to_string(asset.nodeItems.size()) +
+                ", lights=" + std::to_string(asset.lightItems.size()));
+            return true;
+        }
+        bool importScene(bool append = false) {
             FileFetcher ff;
             auto optPath = ff.fetch("All\0*.scn;*.obj\0");
             if (optPath) {
-                auto importer = SceneImporterFactory::instance().importer(File::getFileExtension(*optPath));
-                bool success = importer->import(asset, *optPath);
-                if (!success) {
-                    getServer().logger.error(importer->getErrorInfo());
-                }
-                else {
-                    getServer().logger.success("成功导入:" + *optPath);
-                }
+                return loadScene(*optPath, append);
             }
+            return false;
         }
         void importTexture() {
             TextureImporter tImp{};

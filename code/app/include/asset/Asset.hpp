@@ -41,6 +41,16 @@ namespace NRenderer
                     glDeleteBuffers(1, &node.glEBO);
                 }
             }
+            modelItems.clear();
+            nodeItems.clear();
+            spheres.clear();
+            triangles.clear();
+            planes.clear();
+            meshes.clear();
+        }
+
+        void clearLight() {
+            // Light preview buffers belong to lights, not models.
             for (auto& light : lightItems) {
                 if (light.glVAO != 0) {
                     glDeleteVertexArrays(1, &light.glVAO);
@@ -55,17 +65,6 @@ namespace NRenderer
                     light.glEBO = 0;
                 }
             }
-            modelItems.clear();
-            nodeItems.clear();
-
-            spheres.clear();
-            triangles.clear();
-            planes.clear();
-            meshes.clear();
-
-        }
-
-        void clearLight() {
             lightItems.clear();
 
             pointLights.clear();
